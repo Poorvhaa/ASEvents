@@ -15,7 +15,13 @@ import { authSchema, nameField } from '@/lib/validations/schemas'
 import { ErrorMessage } from '@/components/ui/error-message'
 import { z } from 'zod'
 
-export function AuthForm({ mode }: { mode: 'sign-in' | 'sign-up' }) {
+export function AuthForm({
+  mode,
+  redirectTo = '/',
+}: {
+  mode: 'sign-in' | 'sign-up'
+  redirectTo?: string
+}) {
   const { t } = useTranslation()
   const router = useRouter()
   const [apiError, setApiError] = useState<string | null>(null)
@@ -57,7 +63,9 @@ export function AuthForm({ mode }: { mode: 'sign-in' | 'sign-up' }) {
       return
     }
 
-    router.push('/')
+    const safeTarget =
+      redirectTo.startsWith('/') && !redirectTo.startsWith('//') ? redirectTo : '/'
+    router.push(safeTarget)
     router.refresh()
   }
 
@@ -130,15 +138,17 @@ export function AuthForm({ mode }: { mode: 'sign-in' | 'sign-up' }) {
           </Button>
         </form>
 
-        <p className="text-sm text-muted-foreground text-center mt-6">
-          {isSignUp ? t('auth.alreadyHaveAccount') : t('auth.dontHaveAccount')}{' '}
-          <Link
-            href={isSignUp ? '/sign-in' : '/sign-up'}
-            className="text-foreground font-medium underline-offset-4 hover:underline"
-          >
-            {isSignUp ? t('auth.signInLink') : t('auth.signUpLink')}
-          </Link>
-        </p>
+        {isSignUp && (
+          <p className="text-sm text-muted-foreground text-center mt-6">
+            {t('auth.alreadyHaveAccount')}{' '}
+            <Link
+              href="/sign-in"
+              className="text-foreground font-medium underline-offset-4 hover:underline"
+            >
+              {t('auth.signInLink')}
+            </Link>
+          </p>
+        )}
       </Card>
     </main>
   )
