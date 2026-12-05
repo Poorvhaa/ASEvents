@@ -9,6 +9,7 @@
     "start": "next start",
     "lint": "eslint .",
     "type-check": "tsc --noEmit",
+    "test": "tsc -p tsconfig.test.json && node --test .test-dist/tests/payments.test.js",
     "clean": "node scripts/clean-next-cache.mjs",
     "reset-dev": "node scripts/reset-dev.mjs"
   },
@@ -66,6 +67,7 @@
     "next-auth": "^4.24.14",
     "next-themes": "^0.4.6",
     "pg": "^8.21.0",
+    "razorpay": "^2.9.8",
     "react": "^19.0.0",
     "react-day-picker": "9.13.2",
     "react-dom": "^19.0.0",

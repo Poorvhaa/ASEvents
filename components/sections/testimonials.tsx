@@ -79,15 +79,16 @@ export function Testimonials() {
                 {t(testimonials[currentIndex].reviewKey)}
               </p>
 
-              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pt-4 border-t border-border/20 text-center sm:text-left">
+              <div className="flex flex-col sm:flex-row items-center sm:items-start gap-4 text-center sm:text-left">
+    
                 <div>
-                  <p className="font-bold text-foreground text-base sm:text-lg">{testimonials[currentIndex].name}</p>
-                  <p className="text-muted-foreground text-xs sm:text-sm">{t(testimonials[currentIndex].roleKey)}</p>
-                </div>
-                <div className="flex gap-1 justify-center sm:justify-start self-center sm:self-auto" aria-label="5 out of 5 stars">
-                  {Array.from({ length: testimonials[currentIndex].rating }).map((_, i) => (
-                    <Star key={i} size={16} className="fill-primary text-primary" />
-                  ))}
+                  <p className="font-semibold text-foreground">{testimonials[currentIndex].name}</p>
+                  <p className="text-muted-foreground text-small">{t(testimonials[currentIndex].roleKey)}</p>
+                  <div className="flex gap-1 mt-1 justify-center sm:justify-start">
+                    {Array.from({ length: testimonials[currentIndex].rating }).map((_, i) => (
+                      <Star key={i} size={14} className="fill-primary text-primary" />
+                    ))}
+                  </div>
                 </div>
               </div>
             </motion.div>
@@ -101,25 +102,16 @@ export function Testimonials() {
             >
               <ChevronLeft size={22} />
             </button>
-            <div className="flex items-center gap-1.5" role="tablist" aria-label="Testimonial slides">
+            <div className="flex items-center gap-2">
               {testimonials.map((_, index) => (
                 <button
                   key={index}
                   onClick={() => setCurrentIndex(index)}
-                  className="touch-target p-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-full"
+                  className={`min-w-2 min-h-2 rounded-full transition-colors touch-target p-2 ${
+                    index === currentIndex ? 'bg-primary' : 'bg-border'
+                  }`}
                   aria-label={t('testimonials.goTo').replace('{num}', (index + 1).toString())}
-                  aria-selected={index === currentIndex}
-                  role="tab"
-                >
-                  <span
-                    className={cn(
-                      'block h-2 rounded-full transition-all duration-300',
-                      index === currentIndex
-                        ? 'w-6 bg-primary'
-                        : 'w-2 bg-border hover:bg-primary/50'
-                    )}
-                  />
-                </button>
+                />
               ))}
             </div>
             <button

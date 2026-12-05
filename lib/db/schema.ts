@@ -194,3 +194,44 @@ export const blogPosts = pgTable('blogPosts', {
   createdAt: timestamp('createdAt').notNull().defaultNow(),
   updatedAt: timestamp('updatedAt').notNull().defaultNow(),
 })
+
+// --- Razorpay Payment Transactions ---
+export const paymentTransactions = pgTable('payment_transactions', {
+  id: text('id').primaryKey(),
+  publicReference: text('public_reference').notNull().unique(),
+  idempotencyKey: text('idempotency_key').unique(),
+  customerName: text('customer_name').notNull(),
+  customerEmail: text('customer_email').notNull(),
+  customerMobile: text('customer_mobile').notNull(),
+  paymentPurpose: text('payment_purpose').notNull(),
+  notes: text('notes'),
+  amountPaise: integer('amount_paise').notNull(),
+  currency: text('currency').notNull().default('INR'),
+  razorpayOrderId: text('razorpay_order_id').unique(),
+  razorpayPaymentId: text('razorpay_payment_id').unique(),
+  paymentMethod: text('payment_method'),
+  paymentStatus: text('payment_status').notNull().default('created'),
+  verificationStatus: text('verification_status').notNull().default('unverified'),
+  paymentEnvironment: text('payment_environment').notNull(),
+  failureReason: text('failure_reason'),
+  refundAmountPaise: integer('refund_amount_paise').notNull().default(0),
+  razorpayRefundId: text('razorpay_refund_id'),
+  settlementStatus: text('settlement_status').notNull().default('not_settled'),
+  createdAt: timestamp('created_at').notNull().defaultNow(),
+  updatedAt: timestamp('updated_at').notNull().defaultNow(),
+  capturedAt: timestamp('captured_at'),
+})
+
+export const paymentWebhookEvents = pgTable('payment_webhook_events', {
+  id: text('id').primaryKey(),
+  razorpayEventId: text('razorpay_event_id').notNull().unique(),
+  eventType: text('event_type').notNull(),
+  razorpayOrderId: text('razorpay_order_id'),
+  razorpayPaymentId: text('razorpay_payment_id'),
+  paymentEnvironment: text('payment_environment').notNull(),
+  processingStatus: text('processing_status').notNull().default('received'),
+  payload: jsonb('payload').notNull(),
+  errorMessage: text('error_message'),
+  createdAt: timestamp('created_at').notNull().defaultNow(),
+  processedAt: timestamp('processed_at'),
+})

@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { auth } from '@/lib/auth-client'
+import { PaymentMonitoringSection } from '@/components/admin/payment-monitoring-section'
 import type { LeadRecord, LeadStatus } from '@/lib/ai/types'
 import type { DbVenueBooking, DbContactInquiry, DbAiConsultation } from '@/types/database'
 
@@ -229,6 +230,8 @@ export default function AdminDashboard() {
             </div>
           </section>
         </div>
+
+        <PaymentMonitoringSection />
       </main>
     </div>
   )

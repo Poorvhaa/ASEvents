@@ -1,0 +1,21 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "module": "commonjs",
+    "moduleResolution": "node",
+    "outDir": ".test-dist",
+    "noEmit": false,
+    "isolatedModules": false
+  },
+  "include": [
+    "tests/**/*.ts",
+    "lib/payments/config.ts",
+    "lib/payments/crypto.ts",
+    "lib/payments/validation.ts",
+    "lib/payments/state.ts",
+    "lib/payments/webhook-handler.ts",
+    "lib/payments/auth.ts",
+    "lib/payments/types.ts",
+    "lib/api-security.ts"
+  ]
+}

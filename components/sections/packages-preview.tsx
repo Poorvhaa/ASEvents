@@ -26,9 +26,11 @@ const categoryNames: Record<string, string> = {
 
 export function PackagesPreview() {
   const { t } = useTranslation()
-  const { packages: allPackages } = usePackages()
-  const sourcePackages = allPackages && allPackages.length > 0 ? allPackages : staticPackages
-  const previewPackages = sourcePackages.filter(
+  const { packages: allPackages, loading } = usePackages()
+
+  if (loading) return null
+
+  const previewPackages = allPackages.filter(
     (p) => p.popular || ['sangeet', 'product-launch', 'live-concert'].includes(p.id)
   )
 
@@ -105,10 +107,9 @@ export function PackagesPreview() {
                       )
                     })}
                   </ul>
-                  <div className="flex items-center gap-1.5 text-xs font-semibold text-primary/70 group-hover:text-primary transition-colors mt-auto pt-3 border-t border-border/30">
-                    <span>{t('cta.getStarted') || 'View Details'}</span>
-                    <ArrowRight size={13} className="transition-transform duration-300 group-hover:translate-x-1" />
-                  </div>
+                  {/* <p className="text-sm font-bold text-foreground">
+                    {t(`packages.${pkg.id}.price`) || pkg.price}
+                  </p>*/}
                 </Link>
               </motion.div>
             )
