@@ -1,23 +1,48 @@
+import crypto from 'node:crypto'
 import { NextRequest, NextResponse } from 'next/server'
 import { checkRateLimit } from '@/lib/api-security'
+
+function constantTimeEquals(a: string, b: string): boolean {
+  const hashA = crypto.createHash('sha256').update(a, 'utf8').digest()
+  const hashB = crypto.createHash('sha256').update(b, 'utf8').digest()
+  return crypto.timingSafeEqual(hashA, hashB)
+}
 
 export async function POST(request: NextRequest) {
   const rateLimited = checkRateLimit(request, 'admin-login', 10)
   if (rateLimited) return rateLimited
 
   try {
-    const { password } = await request.json()
+    const body = await request.json().catch(() => null)
+    if (!body || typeof body !== 'object') {
+      return NextResponse.json({ error: 'Invalid request body.' }, { status: 400 })
+    }
+
+    const email = typeof body.email === 'string' ? body.email.trim().toLowerCase() : ''
+    const password = typeof body.password === 'string' ? body.password : ''
+
+    const adminEmail = process.env.ADMIN_EMAIL?.trim().toLowerCase()
     const adminPassword = process.env.ADMIN_PASSWORD
 
-    if (!adminPassword) {
+    if (!adminPassword || !adminEmail) {
       return NextResponse.json(
-        { error: 'Admin login is not configured. Set ADMIN_PASSWORD.' },
+        { error: 'Admin login is not configured. Set ADMIN_EMAIL and ADMIN_PASSWORD.' },
         { status: 503 }
       )
     }
 
-    if (password !== adminPassword) {
-      return NextResponse.json({ error: 'Invalid credentials' }, { status: 401 })
+    if (!email || !password) {
+      return NextResponse.json(
+        { error: 'Email and password are required.' },
+        { status: 400 }
+      )
+    }
+
+    const emailMatches = constantTimeEquals(email, adminEmail)
+    const passwordMatches = constantTimeEquals(password, adminPassword)
+
+    if (!emailMatches || !passwordMatches) {
+      return NextResponse.json({ error: 'Invalid email or password.' }, { status: 401 })
     }
 
     const secret = process.env.ADMIN_SESSION_SECRET || adminPassword

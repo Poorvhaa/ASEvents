@@ -19,7 +19,7 @@ export const auth = {
         return {
           user: {
             id: 'admin',
-            email: 'admin@asevents.in',
+            email: process.env.ADMIN_EMAIL || 'admin@asevents.in',
             role: 'admin',
           },
         }

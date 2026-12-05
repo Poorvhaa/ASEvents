@@ -233,8 +233,12 @@ export const venuesQuerySchema = z.object({
 });
 
 export const authSchema = z.object({
-  name: nameField.optional(),
   email: emailField,
+  password: z.string().min(1, 'Please enter your password.'),
+});
+
+export const signUpSchema = authSchema.extend({
+  name: nameField,
   password: z.string().min(8, 'Password must be at least 8 characters.'),
 });
 

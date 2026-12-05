@@ -11,9 +11,14 @@ import { Card } from '@/components/ui/card'
 import { useTranslation } from '@/src/hooks/useTranslation'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { authSchema, nameField } from '@/lib/validations/schemas'
+import { authSchema, signUpSchema } from '@/lib/validations/schemas'
 import { ErrorMessage } from '@/components/ui/error-message'
-import { z } from 'zod'
+
+type AuthFormValues = {
+  name?: string
+  email: string
+  password: string
+}
 
 export function AuthForm({
   mode,
@@ -30,12 +35,8 @@ export function AuthForm({
 
   // Dynamically require name only during sign-up
   const formSchema = useMemo(() => {
-    return isSignUp
-      ? authSchema.extend({ name: nameField })
-      : authSchema
+    return isSignUp ? signUpSchema : authSchema
   }, [isSignUp])
-
-  type AuthFormValues = z.infer<typeof formSchema>
 
   const {
     register,
@@ -44,29 +45,43 @@ export function AuthForm({
   } = useForm<AuthFormValues>({
     resolver: zodResolver(formSchema),
     mode: 'onTouched',
-    defaultValues: {
-      name: '',
-      email: '',
-      password: '',
-    },
+    defaultValues: isSignUp
+      ? { name: '', email: '', password: '' }
+      : { email: '', password: '' },
   })
 
   const onSubmit = async (data: AuthFormValues) => {
     setApiError(null)
 
-    const { error } = isSignUp
-      ? await authClient.signUp.email({ email: data.email, password: data.password, name: data.name || '' })
-      : await authClient.signIn.email({ email: data.email, password: data.password })
+    try {
+      const { error } = isSignUp
+        ? await authClient.signUp.email({ email: data.email, password: data.password, name: data.name || '' })
+        : await authClient.signIn.email({ email: data.email, password: data.password })
 
-    if (error) {
-      setApiError(error.message ?? t('auth.errorFallback'))
-      return
+      if (error) {
+        setApiError(error.message ?? t('auth.errorFallback'))
+        return
+      }
+
+      const safeTarget =
+        redirectTo.startsWith('/') && !redirectTo.startsWith('//') ? redirectTo : '/'
+      router.push(safeTarget)
+      router.refresh()
+    } catch {
+      setApiError(t('auth.errorFallback'))
     }
+  }
 
-    const safeTarget =
-      redirectTo.startsWith('/') && !redirectTo.startsWith('//') ? redirectTo : '/'
-    router.push(safeTarget)
-    router.refresh()
+  const onInvalid = (fieldErrors: Record<string, { message?: string } | undefined>) => {
+    // Surface any validation error for fields not rendered in the current mode
+    const hiddenKeys = isSignUp ? [] : ['name']
+    for (const key of hiddenKeys) {
+      const msg = fieldErrors[key]?.message
+      if (msg) {
+        setApiError(msg)
+        return
+      }
+    }
   }
 
   return (
@@ -81,7 +96,7 @@ export function AuthForm({
           </p>
         </div>
 
-        <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col gap-4">
+        <form onSubmit={handleSubmit(onSubmit, onInvalid)} noValidate className="flex flex-col gap-4">
           {isSignUp && (
             <div className="flex flex-col gap-2">
               <Label htmlFor="name">{t('auth.name')}</Label>
@@ -126,10 +141,15 @@ export function AuthForm({
             </p>
           )}
 
-          <Button type="submit" disabled={isSubmitting} className="w-full flex items-center justify-center gap-2">
+          <Button
+            type="submit"
+            disabled={isSubmitting}
+            aria-busy={isSubmitting}
+            className="w-full flex items-center justify-center gap-2"
+          >
             {isSubmitting ? (
               <>
-                <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                <span className="w-4 h-4 border-2 border-current/30 border-t-current rounded-full animate-spin" />
                 {t('auth.submitting')}
               </>
             ) : (
